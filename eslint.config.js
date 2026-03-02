@@ -74,6 +74,7 @@ export default defineConfigWithVueTs(
       ...(process.env.NODE_ENV !== 'production' && {
         '@typescript-eslint/ban-ts-comment': 'off',
         '@typescript-eslint/no-unused-vars': 'off',
+        '@typescript-eslint/require-await': 'off'
       }),
     }
   },

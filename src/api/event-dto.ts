@@ -1,4 +1,13 @@
 import { EventModelSource } from "src/domain/event";
+import { Dayjs } from "dayjs";
+import { Pageable } from "src/utils/pageable";
+
+export interface EventsSearchParams extends Pageable {
+  query?: string | null | undefined
+  place?: string | null | undefined
+  date?: Dayjs | null | undefined
+  future?: boolean | undefined
+}
 
 export interface EventCollectionEntryResponse {
   id: string;

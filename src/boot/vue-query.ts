@@ -8,6 +8,7 @@ export default defineBoot(({ app }) => {
     defaultOptions: {
       queries: {
         gcTime: 2 * HOUR,
+        retry: 0
       },
     },
   })
