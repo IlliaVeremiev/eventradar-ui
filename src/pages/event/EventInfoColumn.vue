@@ -17,6 +17,9 @@
             {{ nextSession.date.format('dddd, MMM D') }}
             <span v-if="nextSession.startTime !== null">· {{ nextSession.startTime.format('H:mm') }}</span>
           </q-item-section>
+          <q-item-section v-else class="tw:font-medium">
+            No future sessions
+          </q-item-section>
         </q-item>
       </q-card-section>
       <q-separator inset />
@@ -56,9 +59,7 @@ const sessions = computed(() => props.event.sessions
   }))
   .sort((a, b) => a.expectedStartTime.diff(b.expectedStartTime)) ?? [])
 
-const nextSession = computed(() => sessions.value
-  .filter(e => e.expectedStartTime.isAfter(dayjs()))[0] ?? null
-)
+const nextSession = computed(() => sessions.value.filter(e => e.expectedStartTime.isAfter(dayjs()))[0] ?? null)
 
 async function openCalendar() {
   q.dialog({
