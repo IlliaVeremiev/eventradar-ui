@@ -29,7 +29,7 @@ $gray: #6a7282;
 
 :root {
   --q-root: #{$root};
-  --q-gray: #{#gray};
+  --q-gray: #{$gray};
 }
 
 .bg-root {
