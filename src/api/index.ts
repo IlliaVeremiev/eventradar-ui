@@ -81,4 +81,17 @@ export default {
   logout: async (refreshToken: string): Promise<void> => {
     await api.post('/auth/logout', { refreshToken })
   },
+
+  getFollowStatus: async (eventId: string): Promise<boolean> => {
+    const response = await api.get<{ following: boolean }>(`/events/${eventId}/follow`)
+    return response.data.following
+  },
+
+  followEvent: async (eventId: string): Promise<void> => {
+    await api.post(`/events/${eventId}/follow`)
+  },
+
+  unfollowEvent: async (eventId: string): Promise<void> => {
+    await api.delete(`/events/${eventId}/follow`)
+  },
 }

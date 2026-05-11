@@ -157,16 +157,12 @@
 <script setup lang="ts">
 import EventCard from 'pages/home/EventCard.vue'
 import { mdiCalendarOutline, mdiCalendarRemoveOutline, mdiEmoticonHappyOutline, mdiMagnify, mdiMapMarkerOutline } from "@quasar/extras/mdi-v7";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/vue-query";
-import api from "src/api";
+import { useQueryClient } from "@tanstack/vue-query";
 import { computed, ref, useTemplateRef, watch } from "vue";
-import { EventCollectionEntry } from "src/domain/event";
 import dayjs, { Dayjs } from "dayjs";
 import { useRoute, useRouter } from "vue-router";
 import { QInfiniteScroll } from "quasar";
-
-const PAGE_SIZE = 20
-const STALE_TIME = 10 * 60 * 1000
+import { useEvents } from "src/composables/useEvents";
 
 interface QueryParams {
   place?: string | null;
@@ -200,8 +196,6 @@ const quickDates = computed(() => [
   { label: 'Tomorrow', value: tomorrow, active: date.value?.isSame(tomorrow, 'day') ?? false },
 ])
 
-const queryKey = ['events', place, query, date, future];
-
 const activeChips = computed(() => {
   const chips = []
   if (query.value)
@@ -225,27 +219,8 @@ const activeChips = computed(() => {
   return chips
 })
 
-const { data, isError, isFetching, hasNextPage, fetchNextPage, refetch } = useInfiniteQuery({
-  queryKey,
-  queryFn: ({ pageParam, signal }) => api.searchEvents({
-    page: pageParam,
-    size: PAGE_SIZE,
-    place: place.value ?? undefined,
-    query: query.value ?? undefined,
-    date: date.value ?? undefined,
-    future: future.value || undefined,
-  }, signal),
-  initialPageParam: 1,
-  getNextPageParam: (lastPage, _allPages, lastPageParam) => lastPage.hasNext ? lastPageParam + 1 : undefined,
-  staleTime: STALE_TIME,
-  enabled: false // Disabled to allow only manual triggering
-})
+const { data, isError, isFetching, hasNextPage, fetchNextPage, refetch, queryKey, events } = useEvents({ place, query, date, future })
 
-const events = computed<EventCollectionEntry[]>(() => data.value?.pages.flatMap(p => p.content) ?? [])
-
-/**
- * Cancelling pending queries and resetting infinite scroll when the query parameters change.
- */
 watch([place, query, date, future], async () => {
   if (!infiniteScroll.value) {
     console.error('Infinite scroll component not found')
